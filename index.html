@@ -1,0 +1,514 @@
+html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Disiplin SMK PENGKALAN</title>
+    <!-- Tailwind CSS untuk gaya yang moden dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Gaya tambahan untuk notifikasi (Toast) */
+        .toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Smooth tab transition */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+
+    <!-- Navigasi Atas -->
+    <nav class="bg-blue-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-school text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-wider">Sistem Disiplin SMK PENGKALAN</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu Tab -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="flex space-x-2 border-b border-gray-300 pb-2 overflow-x-auto">
+            <button onclick="switchTab('rekod')" id="btn-rekod" class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-t-lg focus:outline-none transition-colors">
+                <i class="fa-solid fa-plus-circle mr-2"></i>Rekod Baru
+            </button>
+            <button onclick="switchTab('carian')" id="btn-carian" class="px-4 py-2 bg-gray-200 text-gray-700 font-semibold rounded-t-lg hover:bg-gray-300 focus:outline-none transition-colors">
+                <i class="fa-solid fa-search mr-2"></i>Carian & Sejarah
+            </button>
+            <button onclick="switchTab('terkini')" id="btn-terkini" class="px-4 py-2 bg-gray-200 text-gray-700 font-semibold rounded-t-lg hover:bg-gray-300 focus:outline-none transition-colors">
+                <i class="fa-solid fa-list mr-2"></i>Senarai Terkini
+            </button>
+        </div>
+    </div>
+
+    <!-- Kandungan Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 mb-12">
+        
+        <!-- PANDUAN PENGGUNA (Hanya untuk rujukan) -->
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 rounded shadow-sm">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-circle-info text-yellow-600"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                        <strong>Info Pengujian:</strong> Masukkan No. KP <strong>080101081111</strong> atau <strong>090202082222</strong> untuk melihat fungsi auto-isi nama dan kelas. Jika No. KP baru dimasukkan, anda boleh menaip nama dan kelas secara manual.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: REKOD BARU -->
+[6/13/2026 8:16 AM] Cekgu Firdaus: <div id="tab-rekod" class="tab-content active bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Tambah Rekod Salah Laku</h2>
+            
+            <form id="form-rekod" onsubmit="simpanRekod(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- No KP -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2" for="no_kp">No. Kad Pengenalan (Tanpa sengkang '-' )</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-regular fa-id-card text-gray-400"></i>
+                            </div>
+                            <input type="text" id="no_kp" required maxlength="12" pattern="\d{12}"
+                                class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
+                                placeholder="Cth: 080101081111" oninput="cariMuridAutoIsi()">
+                        </div>
+                        <p id="kp-status" class="text-sm mt-1 text-gray-500"></p>
+                    </div>
+
+                    <!-- Kategori Kesalahan -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2" for="kategori">Kategori Kesalahan</label>
+                        <select id="kategori" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="Tingkah Laku Jenayah">Tingkah Laku Jenayah</option>
+                            <option value="Ponteng">Ponteng (Sekolah/Kelas)</option>
+                            <option value="Kekemasan Diri">Kekemasan Diri / Rambut</option>
+                            <option value="Bawa Barang Terlarang">Membawa Barang Terlarang (Telefon/Vape)</option>
+                            <option value="Biadap / Kurang Ajar">Biadap / Kurang Ajar</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <!-- Nama (Auto Isi) -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2" for="nama">Nama Murid</label>
+                        <input type="text" id="nama" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                            placeholder="Nama Penuh">
+                    </div>
+
+                    <!-- Kelas (Auto Isi) -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2" for="kelas">Kelas</label>
+                        <input type="text" id="kelas" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                            placeholder="Cth: 5 Sains">
+                    </div>
+                </div>
+
+                <!-- Butiran Kesalahan -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2" for="butiran">Butiran / Keterangan Kesalahan</label>
+                    <textarea id="butiran" rows="3" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Huraikan kesalahan yang dilakukan oleh murid..."></textarea>
+                </div>
+
+                <div class="flex items-center justify-end">
+[6/13/2026 8:16 AM] Cekgu Firdaus: <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-md shadow-md transition-colors flex items-center">
+                        <i class="fa-solid fa-save mr-2"></i> Rekod & Hantar Emel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 2: CARIAN & SEJARAH -->
+        <div id="tab-carian" class="tab-content bg-white p-6 rounded-lg shadow-md border-t-4 border-gray-600">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Carian Maklumat & Sejarah Murid</h2>
+            
+            <div class="flex mb-6 max-w-lg">
+                <input type="text" id="carian_kp" placeholder="Masukkan No. Kad Pengenalan" maxlength="12"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="laksanakanCarian()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r-md transition-colors">
+                    <i class="fa-solid fa-search"></i> Cari
+                </button>
+            </div>
+
+            <!-- Keputusan Carian -->
+            <div id="hasil-carian" class="hidden">
+                <div class="bg-blue-50 p-4 rounded-md border border-blue-200 mb-6 flex items-start">
+                    <div class="text-blue-800 text-4xl mr-4">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl text-blue-900" id="papar_nama">-</h3>
+                        <p class="text-blue-800"><i class="fa-regular fa-id-card mr-2"></i> <span id="papar_kp">-</span></p>
+                        <p class="text-blue-800"><i class="fa-solid fa-chalkboard-user mr-2"></i> <span id="papar_kelas">-</span></p>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-lg mb-3 text-gray-700">Rekod Kesalahan Lampau:</h4>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                        <thead class="bg-gray-100 text-gray-600">
+                            <tr>
+                                <th class="py-3 px-4 text-left border-b">Tarikh & Masa</th>
+                                <th class="py-3 px-4 text-left border-b">Kategori</th>
+                                <th class="py-3 px-4 text-left border-b">Butiran</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jadual-sejarah" class="text-gray-700">
+                            <!-- Data akan dimasukkan oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="mesej-tiada-rekod" class="hidden text-center py-8 text-gray-500">
+                <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                <p>Tiada rekod dijumpai untuk No. KP ini.</p>
+            </div>
+        </div>
+
+        <!-- TAB 3: SENARAI TERKINI -->
+        <div id="tab-terkini" class="tab-content bg-white p-6 rounded-lg shadow-md border-t-4 border-green-600">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Senarai Salah Laku Terkini Keseluruhan</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                    <thead class="bg-gray-100 text-gray-600">
+                        <tr>
+                            <th class="py-3 px-4 text-left border-b">Tarikh</th>
+                            <th class="py-3 px-4 text-left border-b">Nama Murid</th>
+                            <th class="py-3 px-4 text-left border-b">Kelas</th>
+                            <th class="py-3 px-4 text-left border-b">Kategori Kesalahan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jadual-terkini" class="text-gray-700">
+[6/13/2026 8:16 AM] Cekgu Firdaus: <!-- Data akan dimasukkan oleh JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check text-green-400 mr-2"></i> 
+        <span id="toast-msg">Rekod berjaya disimpan.</span>
+    </div>
+
+    <!-- LOGIK JAVASCRIPT -->
+    <script>
+        // --- DATA PANGKALAN MOCK ---
+        // Pangkalan data mock untuk fungsi "Auto-Isi"
+        const pangkalanMurid = [
+            { kp: "080101081111", nama: "Ahmad Fakhrullah bin Azman", kelas: "5 Sains 1" },
+            { kp: "090202082222", nama: "Siti Nuraisyah binti Ismail", kelas: "4 Akaun" },
+            { kp: "100303083333", nama: "Chong Wei Jie", kelas: "3 Amanah" },
+            { kp: "080505084444", nama: "Muthu a/l Subramaniam", kelas: "5 Sastera" }
+        ];
+
+        // Inisialisasi LocalStorage jika tiada
+        if(!localStorage.getItem('rekodDisiplin')) {
+            localStorage.setItem('rekodDisiplin', JSON.stringify([]));
+        }
+
+        // --- FUNGSI TAB ---
+        function switchTab(tabId) {
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Reset gaya butang
+            document.querySelectorAll('[id^="btn-"]').forEach(el => {
+                el.classList.remove('bg-blue-600', 'text-white');
+                el.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            // Aktifkan tab dan butang yang dipilih
+            document.getElementById('tab-' + tabId).classList.add('active');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+
+            // Jika tab terkini ditekan, muat semula senarai
+            if(tabId === 'terkini') muatSenaraiTerkini();
+        }
+
+        // --- FUNGSI AUTO-ISI ---
+        function cariMuridAutoIsi() {
+            const noKp = document.getElementById('no_kp').value;
+            const inputNama = document.getElementById('nama');
+            const inputKelas = document.getElementById('kelas');
+            const statusKp = document.getElementById('kp-status');
+
+            if(noKp.length === 12) {
+                // Cari dalam pangkalan murid mock
+                const murid = pangkalanMurid.find(m => m.kp === noKp);
+                
+                if(murid) {
+                    inputNama.value = murid.nama;
+                    inputKelas.value = murid.kelas;
+                    inputNama.readOnly = true;
+                    inputKelas.readOnly = true;
+                    inputNama.classList.add('bg-gray-200');
+                    inputKelas.classList.add('bg-gray-200');
+                    statusKp.innerHTML = '<span class="text-green-600"><i class="fa-solid fa-check"></i> Maklumat murid dijumpai dalam sistem.</span>';
+                } else {
+                    // Cari dalam rekod localStorage (jika pernah dimasukkan secara manual)
+                    const senaraiRekod = JSON.parse(localStorage.getItem('rekodDisiplin'));
+                    const rekodLama = senaraiRekod.find(r => r.kp === noKp);
+                    
+                    if(rekodLama) {
+                        inputNama.value = rekodLama.nama;
+                        inputKelas.value = rekodLama.kelas;
+                        inputNama.readOnly = true;
+                        inputKelas.readOnly = true;
+                        inputNama.classList.add('bg-gray-200');
+                        inputKelas.classList.add('bg-gray-200');
+                        statusKp.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-check"></i> Maklumat murid diambil dari rekod lepas.</span>';
+                    } else {
+                        // Murid tiada dalam sistem, benarkan guru isi manual
+                        inputNama.value = '';
+                        inputKelas.value = '';
+[6/13/2026 8:16 AM] Cekgu Firdaus: inputNama.readOnly = false;
+                        inputKelas.readOnly = false;
+                        inputNama.classList.remove('bg-gray-200');
+                        inputKelas.classList.remove('bg-gray-200');
+                        statusKp.innerHTML = '<span class="text-yellow-600"><i class="fa-solid fa-triangle-exclamation"></i> Murid baru. Sila masukkan nama dan kelas secara manual.</span>';
+                    }
+                }
+            } else {
+                inputNama.value = '';
+                inputKelas.value = '';
+                inputNama.readOnly = false;
+                inputKelas.readOnly = false;
+                inputNama.classList.remove('bg-gray-200');
+                inputKelas.classList.remove('bg-gray-200');
+                statusKp.innerHTML = '';
+            }
+        }
+
+        // --- FUNGSI SIMPAN REKOD & HANTAR EMEL ---
+        function simpanRekod(event) {
+            event.preventDefault(); // Elak page reload
+
+            // Ambil data dari form
+            const noKp = document.getElementById('no_kp').value;
+            const nama = document.getElementById('nama').value;
+            const kelas = document.getElementById('kelas').value;
+            const kategori = document.getElementById('kategori').value;
+            const butiran = document.getElementById('butiran').value;
+
+            // Tarikh dan Masa Semasa
+            const sekarang = new Date();
+            const tarikhMasa = sekarang.toLocaleString('ms-MY', { 
+                day: '2-digit', month: '2-digit', year: 'numeric', 
+                hour: '2-digit', minute: '2-digit' 
+            });
+
+            const rekodBaru = {
+                id: Date.now(),
+                kp: noKp,
+                nama: nama,
+                kelas: kelas,
+                kategori: kategori,
+                butiran: butiran,
+                tarikhMasa: tarikhMasa
+            };
+
+            // Simpan ke LocalStorage
+            const senaraiRekod = JSON.parse(localStorage.getItem('rekodDisiplin'));
+            senaraiRekod.push(rekodBaru);
+            localStorage.setItem('rekodDisiplin', JSON.stringify(senaraiRekod));
+
+            // Papar Notifikasi
+            paparToast("Rekod disimpan. Menghantar notifikasi ke daozpalooza@gmail.com...");
+
+            // Buka aplikasi Emel pengguna untuk menghantar notifikasi sebenar
+            hantarEmelNotifikasi(rekodBaru);
+
+            // Reset form
+            document.getElementById('form-rekod').reset();
+            document.getElementById('kp-status').innerHTML = '';
+            document.getElementById('nama').readOnly = false;
+            document.getElementById('kelas').readOnly = false;
+            document.getElementById('nama').classList.remove('bg-gray-200');
+            document.getElementById('kelas').classList.remove('bg-gray-200');
+        }
+
+        function hantarEmelNotifikasi(rekod) {
+            const penerima = "daozpalooza@gmail.com";
+            const subjek = encodeURIComponent(`Notifikasi Disiplin: ${rekod.nama} (${rekod.kelas})`);
+            const badanEmel = encodeURIComponent(
+                `Sistem Disiplin SMK PENGKALAN\n\n` +
+               ml>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
++
+               ml>
+<html lang="ms">
+<hea+
+               ml>
+<html lang="ms">
+<he+
+               ml>
+<html lang="ms">
+<head>+
+               ml>
+<html lang="ms">
+<head>
+    <+
+               ml>
+<html lang="ms">
+<head>
+    <meta +
+               ml>
+<html lang="ms">
+<head>
+    <+
+               ml>
+<html lang="ms">
+<head>
+    <meta charset="+
+               ml>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <m            );
+
+            // Buka klien emel default
+            setTimeout(() => {
+                window.location.href =h, initial-scale=1.0">
+    <title>Sistem Disiplin SMK PENG
+            }, 1000); // delay 1 saat supaya toast sempat dibaca
+        }
+
+        // --- FUNGSI CARIAN & SEJARAH MURID ---
+        function laksanakanCarian() {
+            const kpCarian = document.getElementById('carian_kp').value;
+[6/13/2026 8:16 AM] Cekgu Firdaus: const senaraiRekod = JSON.parse(localStorage.getItem('rekodDisiplin'));
+            const hasilContainer = document.getElementById('hasil-carian');
+            const tiadaRekodMesej = document.getElementById('mesej-tiada-rekod');
+            const jadualSejarah = document.getElementById('jadual-sejarah');
+
+            if(kpCarian.length < 12) {
+                alert("Sila masukkan No. KP 12 digit yang sah.");
+                return;
+            }
+
+            // Tapis rekod untuk murid ini
+            const rekodMurid = senaraiRekod.filter(r => r.kp === kpCarian);
+
+            if(rekodMurid.length > 0) {
+                // Ada rekod
+                hasilContainer.classList.remove('hidden');
+                tiadaRekodMesej.classList.add('hidden');
+
+                // Papar maklumat asas (ambil dari rekod terbaharu)
+                const infoTerkini = rekodMurid[rekodMurid.length - 1];
+                document.getElementById('papar_nama').innerText = infoTerkini.nama;
+                document.getElementById('papar_kp').innerText = infoTerkini.kp;
+                document.getElementById('papar_kelas').innerText = infoTerkini.kelas;
+
+                // Papar dalam jadual (susun terbaharu di atas)
+                jadualSejarah.innerHTML = '';
+                rekodMurid.reverse().forEach(rekod => {
+                    jadualSejarah.innerHTML += `
+                        <tr class="hover:bg-gray-50 border-b">
+                            <td class="py-3 px-4 whitespace-nowrap">${rekod.tarikhMasa}</td>
+                            <td class="py-3 px-4 font-semibold text-red-600">${rekod.kategori}</td>
+                            <td class="py-3 px-4">${rekod.butiran}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                // Tiada rekod dijumpai
+                hasilContainer.classList.add('hidden');
+                tiadaRekodMesej.classList.remove('hidden');
+            }
+        }
+
+        // --- FUNGSI PAPAR SENARAI TERKINI ---
+        function muatSenaraiTerkini() {
+            const senaraiRekod = JSON.parse(localStorage.getItem('rekodDisiplin'));
+            const jadualTerkini = document.getElementById('jadual-terkini');
+            jadualTerkini.innerHTML = '';
+
+            if(senaraiRekod.length === 0) {
+                jadualTerkini.innerHTML =ay-200 text-gray-700 font-semibold rounded-t-lg hover:bg-gray-300 focus:outline-none transition-co
+                return;
+            }
+
+            // Susun dari yang terbaharu ke lama (salin array supaya tak terganggu)
+            const senaraiSusun = [...senaraiRekod].reverse();
+
+            senaraiSusun.forEach(rekod => {
+                jadualTerkini.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b">
+                        <td class="py-3 px-4 whitespace-nowrap text-sm text-gray-600">${rekod.tarikhMasa}</td>
+                        <td class="py-3 px-4 font-semibold text-gray-800">${rekod.nama}</td>
+                        <td class="py-3 px-4">${rekod.kelas}</td>
+                        <td class="py-3 px-4 text-red-600 font-medium">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> ${rekod.kategori}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- FUNGSI TOAST UI ---
+        function paparToast(mesej) {
+            const toast = document.getElementById("toast");
+            const toastMsg = document.getElementById("toast-msg");
+            toastMsg.innerText = mesej;
+            toast.className = "toast show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 4000);
+        }
+
+        // Initialize: Papar senarai jika buka tab terkini secara default (jika mahu)
+        // Set rekod tab sebagai default pada permulaan
+        switchTab('rekod');
+
+    </script>
+</body>
+</html>
